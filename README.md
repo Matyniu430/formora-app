@@ -13,9 +13,9 @@ Platforma do tworzenia **planów treningowych, dietetycznych i suplementacyjnych
 ## Wymagania
 
 - [Git](https://git-scm.com/)
-- [PHP](https://www.php.net/) i [Composer](https://getcomposer.org/)
+- [PHP](https://www.php.net/) 8.1–8.4 i [Composer](https://getcomposer.org/)
 - [Node.js](https://nodejs.org/) z npm
-- Baza danych skonfigurowana w pliku `.env`
+- [XAMPP](https://www.apachefriends.org/) (lub inny lokalny serwer MySQL)
 
 ## Instalacja
 
@@ -40,15 +40,34 @@ Platforma do tworzenia **planów treningowych, dietetycznych i suplementacyjnych
    php artisan key:generate
    ```
 
-4. Uzupełnij dane bazy danych w `.env`, a następnie utwórz tabele i konta testowe:
+## Baza danych
+
+1. Otwórz **XAMPP Control Panel** i kliknij **Start** przy **MySQL** (oraz przy **Apache**, jeśli chcesz używać phpMyAdmin).
+
+2. Utwórz pustą bazę danych, np. **`formora`** – w phpMyAdmin pod adresem [http://localhost/phpmyadmin](http://localhost/phpmyadmin) → **Nowa** → nazwa `formora` → kodowanie `utf8mb4_unicode_ci` → **Utwórz**.
+
+3. Sprawdź dane połączenia w pliku `.env` (poniżej domyślne ustawienia XAMPP):
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=formora
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+4. Utwórz wszystkie tabele i konta testowe:
 
    ```bash
    php artisan migrate --seed
    ```
 
+   `migrate` tworzy tabele na podstawie plików z `database/migrations`, a `--seed` dodaje do nich konta testowe i przykładowe dane.
+
 ## Uruchomienie
 
-Otwórz **dwa terminale** i w każdym uruchom jedno polecenie:
+Upewnij się, że **MySQL w XAMPP jest uruchomiony**, a następnie otwórz **dwa terminale** i w każdym uruchom jedno polecenie:
 
 | Terminal 1 | Terminal 2 |
 |---|---|
@@ -67,3 +86,15 @@ Do dyspozycji są dwa konta testowe:
 
 1. Zaloguj się jako **admin** i utwórz plany: treningowy, dietetyczny i suplementacyjny.
 2. Zaloguj się jako **klient** i sprawdź, jak plany wyglądają w widoku klienta.
+
+## Rozwiązywanie problemów
+
+- **`composer install` zgłasza niezgodną wersję PHP** (np. przy PHP 8.5) – użyj PHP 8.1–8.4 albo zainstaluj zależności z pominięciem tego wymagania:
+
+  ```bash
+  composer install --ignore-platform-req=php
+  ```
+
+- **Błąd `SQLSTATE[HY000] [2002]` lub `Connection refused`** – MySQL nie jest uruchomiony. Włącz go w XAMPP Control Panel.
+
+- **Błąd `Unknown database`** – baza nie została utworzona albo jej nazwa różni się od `DB_DATABASE` w `.env`.
